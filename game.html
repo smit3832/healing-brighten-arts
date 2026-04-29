@@ -1,0 +1,417 @@
+<!DOCTYPE html> 
+
+<html lang="en"> 
+
+<head> 
+
+<meta charset="UTF-8"> 
+
+<title>Speak Your Heart Runner</title> 
+
+ 
+
+<style> 
+
+body { 
+
+    margin: 0; 
+
+    background: black; 
+
+    color: white; 
+
+    text-align: center; 
+
+    font-family: Arial; 
+
+} 
+
+ 
+
+canvas { 
+
+    background: #111; 
+
+    display: block; 
+
+    margin: 20px auto; 
+
+} 
+
+ 
+
+h1 { margin-top: 10px; } 
+
+ 
+
+.card { 
+
+    display: inline-block; 
+
+    padding: 8px; 
+
+    margin: 4px; 
+
+    border-radius: 6px; 
+
+    font-weight: bold; 
+
+} 
+
+ 
+
+.feel { background: blue; } 
+
+.think { background: red; } 
+
+.because { background: yellow; color: black; } 
+
+.example { background: green; } 
+
+ 
+
+#ui { 
+
+    margin-top: 10px; 
+
+} 
+
+</style> 
+
+</head> 
+
+ 
+
+<body> 
+
+ 
+
+<h1>Speak Your Heart Runner 🎮</h1> 
+
+ 
+
+<canvas id="gameCanvas" width="800" height="300"></canvas> 
+
+ 
+
+<div id="ui"> 
+
+  <div class="card feel">I FEEL</div> 
+
+  <div class="card think">I THINK</div> 
+
+  <div class="card because">BECAUSE</div> 
+
+  <div class="card example">EXAMPLE</div> 
+
+</div> 
+
+ 
+
+<p>❤️ Lives: <span id="lives">3</span> | 🎯 Level: <span id="level">1</span> | ⭐ Score: <span id="score">0</span></p> 
+
+ 
+
+<script> 
+
+const canvas = document.getElementById("gameCanvas"); 
+
+const ctx = canvas.getContext("2d"); 
+
+ 
+
+let player = { x: 50, y: 200, w: 30, h: 30, vy: 0 }; 
+
+let gravity = 0.5; 
+
+ 
+
+let obstacles = []; 
+
+let cards = []; 
+
+ 
+
+let score = 0; 
+
+let lives = 3; 
+
+let level = 1; 
+
+ 
+
+const cardTypes = ["I FEEL", "I THINK", "BECAUSE", "EXAMPLE"]; 
+
+ 
+
+// PLAYER 
+
+function drawPlayer() { 
+
+    ctx.fillStyle = "cyan"; 
+
+    ctx.fillRect(player.x, player.y, player.w, player.h); 
+
+} 
+
+ 
+
+// OBSTACLES 
+
+function spawnObstacle() { 
+
+    obstacles.push({ 
+
+        x: canvas.width, 
+
+        y: 220, 
+
+        w: 20, 
+
+        h: 40 
+
+    }); 
+
+} 
+
+ 
+
+function drawObstacles() { 
+
+    ctx.fillStyle = "red"; 
+
+    obstacles.forEach(o => { 
+
+        o.x -= (4 + level); 
+
+ 
+
+        ctx.fillRect(o.x, o.y, o.w, o.h); 
+
+ 
+
+        // collision 
+
+        if ( 
+
+            player.x < o.x + o.w && 
+
+            player.x + player.w > o.x && 
+
+            player.y < o.y + o.h && 
+
+            player.y + player.h > o.y 
+
+        ) { 
+
+            lives--; 
+
+            obstacles = []; 
+
+        } 
+
+    }); 
+
+ 
+
+    obstacles = obstacles.filter(o => o.x > -50); 
+
+} 
+
+ 
+
+// CARDS 
+
+function spawnCard() { 
+
+    cards.push({ 
+
+        x: canvas.width, 
+
+        y: Math.random() * 150 + 50, 
+
+        type: cardTypes[Math.floor(Math.random() * 4)] 
+
+    }); 
+
+} 
+
+ 
+
+function drawCards() { 
+
+    cards.forEach(c => { 
+
+        c.x -= (3 + level); 
+
+ 
+
+        ctx.fillStyle = "yellow"; 
+
+        ctx.fillRect(c.x, c.y, 90, 40); 
+
+ 
+
+        ctx.fillStyle = "black"; 
+
+        ctx.font = "12px Arial"; 
+
+        ctx.fillText(c.type, c.x + 5, c.y + 25); 
+
+ 
+
+        // collect card 
+
+        if ( 
+
+            player.x < c.x + 90 && 
+
+            player.x + player.w > c.x && 
+
+            player.y < c.y + 40 && 
+
+            player.y + player.h > c.y 
+
+        ) { 
+
+            score += 20; 
+
+            cards = cards.filter(card => card !== c); 
+
+        } 
+
+    }); 
+
+ 
+
+    cards = cards.filter(c => c.x > -100); 
+
+} 
+
+ 
+
+// PLAYER PHYSICS 
+
+function updatePlayer() { 
+
+    player.vy += gravity; 
+
+    player.y += player.vy; 
+
+ 
+
+    if (player.y > 200) { 
+
+        player.y = 200; 
+
+        player.vy = 0; 
+
+    } 
+
+} 
+
+ 
+
+// LEVEL SYSTEM 
+
+function updateLevel() { 
+
+    level = Math.floor(score / 200) + 1; 
+
+    if (level > 7) level = 7; 
+
+} 
+
+ 
+
+// UI UPDATE 
+
+function updateUI() { 
+
+    document.getElementById("score").innerText = score; 
+
+    document.getElementById("lives").innerText = lives; 
+
+    document.getElementById("level").innerText = level; 
+
+} 
+
+ 
+
+// GAME LOOP 
+
+function gameLoop() { 
+
+    ctx.fillStyle = "#111"; 
+
+    ctx.fillRect(0, 0, canvas.width, canvas.height); 
+
+ 
+
+    drawPlayer(); 
+
+    drawObstacles(); 
+
+    drawCards(); 
+
+    updatePlayer(); 
+
+    updateLevel(); 
+
+    updateUI(); 
+
+ 
+
+    if (lives <= 0) { 
+
+        alert("Game Over 😢"); 
+
+        location.reload(); 
+
+    } 
+
+ 
+
+    if (level === 7 && score > 1400) { 
+
+        alert("🎉 YOU WON! Confidence Unlocked!"); 
+
+        location.reload(); 
+
+    } 
+
+ 
+
+    requestAnimationFrame(gameLoop); 
+
+} 
+
+ 
+
+// JUMP 
+
+document.addEventListener("keydown", () => { 
+
+    player.vy = -10; 
+
+}); 
+
+ 
+
+// START 
+
+setInterval(spawnObstacle, 2000); 
+
+setInterval(spawnCard, 2500); 
+
+ 
+
+gameLoop(); 
+
+</script> 
+
+ 
+
+</body> 
+
+</html> 

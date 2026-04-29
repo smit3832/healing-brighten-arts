@@ -1,0 +1,221 @@
+* { 
+   margin: 0; 
+   padding: 0; 
+   box-sizing: border-box; 
+   font-family: "Segoe UI", sans-serif; 
+} 
+
+body { 
+    overflow: hidden; 
+    background: #f5f5f5; /* soft neutral */ 
+} 
+
+ 
+
+/* HEADER */ 
+header { 
+    position: fixed; 
+    width: 100%; 
+    display: flex; 
+    justify-content: space-between; 
+    padding: 20px; 
+    color: #222; 
+    z-index: 10; 
+} 
+
+.logo { 
+    font-size: 18px; 
+    font-weight: 500; 
+} 
+
+.logo-img { 
+    position: absolute; 
+    top: 50px; 
+    left: 20px; 
+    width: 45px; 
+    opacity: 0.9; 
+} 
+
+ 
+nav a { 
+    margin-left: 20px; 
+    text-decoration: none; 
+    color: #333; 
+    font-size: 14px; 
+    letter-spacing: 1px; 
+} 
+
+/* SCREENS */ 
+.screen { 
+    width: 100%; 
+    height: 100vh; 
+    display: none; 
+    justify-content: center; 
+    align-items: center; 
+    flex-direction: column; 
+} 
+
+.screen.active { 
+    display: flex; 
+} 
+
+/* TITLE */ 
+.title { 
+    font-size: 42px; 
+    text-align: center; 
+    margin-bottom: 50px; 
+    color: #222; 
+    letter-spacing: 2px; 
+} 
+
+/* DOOR CONTAINER */ 
+.doors { 
+    display: flex; 
+    perspective: 1200px; /* 3D depth */ 
+    cursor: pointer; 
+} 
+
+/* DOOR BASE */ 
+.door { 
+    width: 160px; 
+    height: 320px; 
+    background: linear-gradient(to bottom, #e8e6e3, #d6d3ce); 
+    border: 1px solid #bbb; 
+    position: relative; 
+
+    /* depth */ 
+    box-shadow: 
+    inset -5px 0 10px rgba(0,0,0,0.15), 
+    inset 5px 0 10px rgba(255,255,255,0.4), 
+    0 10px 25px rgba(0,0,0,0.2); 
+    
+    transition: transform 1.6s cubic-bezier(.77,0,.18,1); 
+} 
+
+/* DOOR EDGES (3D feel) */ 
+.door::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0; 
+    width: 8px; 
+    height: 100%; 
+    background: rgba(0,0,0,0.1); 
+} 
+
+.left::before { 
+    left: 0; 
+} 
+
+.right::before { 
+    right: 0; 
+} 
+
+/* DOOR HANDLES */ 
+.door::after { 
+    content: ""; 
+    position: absolute; 
+    width: 8px; 
+    height: 8px; 
+    background: #555; 
+    border-radius: 50%; 
+    top: 50%; 
+    transform: translateY(-50%); 
+} 
+
+.left::after { 
+    right: 15px; 
+} 
+
+.right::after { 
+    left: 15px; 
+} 
+
+/* TRANSFORM ORIGIN */ 
+.left { 
+    transform-origin: left; 
+} 
+
+.right { 
+    transform-origin: right; 
+} 
+
+/* OPEN ANIMATION */ 
+.open .left { 
+    transform: rotateY(-110deg); 
+} 
+
+.open .right { 
+     transform: rotateY(110deg); 
+} 
+
+/* FLOOR SHADOW (REALISM) */ 
+.doors::after { 
+    content: ""; 
+    position: absolute; 
+    width: 400px; 
+    height: 40px; 
+    background: radial-gradient(rgba(0,0,0,0.25), transparent); 
+    bottom: -30px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    filter: blur(10px); 
+} 
+
+/* FADE */ 
+#fade { 
+    position: fixed; 
+    width: 100%; 
+    height: 100%; 
+    background: black; 
+    opacity: 0; 
+    pointer-events: none; 
+    transition: opacity 3s ease; 
+    z-index: 9; 
+} 
+
+#fade.active { 
+opacity: 1; 
+} 
+
+/* SECOND ROOM */ 
+#room { 
+    background: url("images/background.jpg") center/cover no-repeat; 
+    color: white; 
+} 
+
+/* DARK OVERLAY for readability */ 
+#room::before { 
+    content: ""; 
+    position: absolute; 
+    width: 100%; 
+    height: 100%; 
+    background: rgba(0,0,0,0.6); 
+} 
+
+/* SINGLE DOOR */ 
+.room-content { 
+    position: relative; 
+    z-index: 2; 
+} 
+
+.single-door { 
+    width: 220px; 
+    height: 360px; 
+    border: 1px solid #ddd; 
+    background: linear-gradient(to bottom, #2a2a2a, #1c1c1c); 
+    box-shadow: 0 15px 30px rgba(0,0,0,0.6); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center; 
+    font-size: 18px; 
+    padding: 10px; 
+} 
+.single-door {
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.single-door:hover {
+    transform: scale(1.05);
+}
